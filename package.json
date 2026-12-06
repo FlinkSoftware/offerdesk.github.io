@@ -17,7 +17,7 @@
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "tailwindcss": "^4.1.13",
-    "terser": "^5.36.0"
+    "terser": "^5.51.3"
   },
   "dependencies": {
     "typewriter-effect": "^2.22.0"
