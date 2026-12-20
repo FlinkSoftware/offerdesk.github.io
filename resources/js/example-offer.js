@@ -57,10 +57,61 @@
 
   function step(index) {
     state.steps.add(index);
-    $$('[data-xo-step]').forEach((element) => {
-      element.classList.toggle('is-done', state.steps.has(Number(element.dataset.xoStep)));
-    });
+    coach();
   }
+
+  // ---------------------------------------------------------------- what to do next: the bar above the page says
+  // it, the step in the list lights up and the control for it pulses, so a visitor never has to guess
+
+  const STEP_OF = { code: 0, question: 1, typing: 1, accept: 2, pay: 3 };
+  function nextTask() {
+    if (state.stage === 'code') return 'code';
+    if (state.status === 'REJECTED') return 'declined';
+    if (state.typing) return 'typing';
+    if (state.terms[0].status === 'PAID') return 'done';
+    if (state.status === 'ACCEPTED') return 'pay';
+    return state.steps.has(1) ? 'accept' : 'question';
+  }
+  function target(task) {
+    if (task === 'code') return $('[data-xo-code-form] [type="submit"]');
+    if (task === 'question') return $('[data-xo-suggestions]').hidden ? question : $('[data-xo-suggestion]');
+    if (task === 'accept') return $('[data-xo-open-accept]');
+    if (task === 'pay') return $('[data-xo-terms] .xo-btn-primary');
+    return null;
+  }
+  function nudge(control) {
+    $$('.xo-nudge').forEach((element) => element.classList.toggle('xo-nudge', false));
+    if (control) control.classList.add('xo-nudge');
+  }
+  function coach() {
+    const task = nextTask();
+    const current = STEP_OF[task];
+    $$('[data-xo-step]').forEach((element) => {
+      const index = Number(element.dataset.xoStep);
+      element.classList.toggle('is-done', state.steps.has(index));
+      element.classList.toggle('is-current', index === current && !state.steps.has(index));
+    });
+    const stepLabel = $('[data-xo-coach-step]');
+    stepLabel.hidden = current === undefined;
+    if (current !== undefined) stepLabel.textContent = fill(T.coach_step, { n: current + 1 });
+    $('[data-xo-coach-text]').textContent = T.coach[task];
+    const control = target(task);
+    nudge(control);
+    $('[data-xo-show]').hidden = !control || task === 'code';
+  }
+  function show() {
+    const control = target(nextTask());
+    if (!control) return;
+    control.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    control.focus({ preventScroll: true });
+  }
+  $('[data-xo-show]').addEventListener('click', show);
+  $('[data-xo-start]').addEventListener('click', (event) => {
+    event.preventDefault();
+    if (state.stage !== 'code') { show(); return; }
+    $('.xo-window').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target('code').focus({ preventScroll: true });
+  });
 
   const toast = $('[data-xo-toast]');
   let toastTimer;
@@ -134,6 +185,7 @@
     question.value = T.suggestion;
     send.disabled = state.typing;
     question.focus();
+    nudge(send);
   });
   $('[data-xo-question-form]').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -154,6 +206,7 @@
       state.typing = false;
       state.messages.push({ id: id + 1, kind: 'answer', author: T.thread.author, text: answer, at: new Date(), replyTo: id });
       renderMessages();
+      coach();
     }, 2200);
   });
 
@@ -303,7 +356,7 @@
       if (term.status === 'REQUESTED') {
         const pay = document.createElement('button');
         pay.type = 'button';
-        pay.className = 'xo-btn xo-btn-primary xo-pulse';
+        pay.className = 'xo-btn xo-btn-primary';
         pay.textContent = fill(T.pay, { amount: money(term.amount) });
         pay.addEventListener('click', () => openPayment(index));
         item.append(pay);
@@ -342,6 +395,7 @@
 
     renderTerms();
     renderMessages();
+    coach();
   }
 
   function restart() {
@@ -354,7 +408,6 @@
     question.value = '';
     send.disabled = true;
     toast.hidden = true;
-    step(-1);
     render();
     $('.xo-window').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

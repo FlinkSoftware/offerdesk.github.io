@@ -616,12 +616,19 @@ html {
 .xo-step.is-done { border-color: color-mix(in oklab, var(--color-secondary) 50%, transparent); }
 .xo-step.is-done .xo-step-mark { background: var(--color-secondary); color: #fff; font-size: 0; }
 .xo-step.is-done .xo-step-mark::after { content: '\2713'; font-size: 0.8rem; }
+.xo-step.is-current { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+.xo-step.is-current .xo-step-mark { background: var(--color-primary); color: #fff; }
 
-.xo-window { scroll-margin-top: 5.5rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-card); box-shadow: 0 25px 50px -12px rgb(5 39 73 / 0.25); }
+.xo-window { scroll-margin-top: 5.5rem; border-radius: 1rem; overflow: clip; border: 1px solid var(--color-border); background: var(--color-card); box-shadow: 0 25px 50px -12px rgb(5 39 73 / 0.25); }
 .xo-window-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; background: var(--color-gray-100); border-bottom: 1px solid var(--color-border); }
 .xo-dot { width: 0.65rem; height: 0.65rem; border-radius: 9999px; background: var(--color-gray-300); }
 .xo-address { margin-left: 0.75rem; flex: 1; max-width: 26rem; padding: 0.2rem 0.75rem; border-radius: 9999px; background: var(--color-card); color: var(--color-gray-600); font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.xo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1rem; padding: 0.5rem 1rem; background: var(--color-primary); color: #fff; font-size: 0.875rem; font-weight: 500; text-align: center; }
+/* Sticky under the header, which is only sticky itself from lg up */
+.xo-banner { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1rem; padding: 0.7rem 1rem; background: var(--color-primary); color: #fff; font-weight: 500; line-height: 1.45; text-align: center; box-shadow: 0 6px 12px -8px rgb(5 39 73 / 0.5); }
+@media (min-width: 40rem) { .xo-banner { font-size: 0.95rem; } }
+@media (min-width: 64rem) { .xo-banner { top: 4.75rem; } }
+@media (max-width: 39.99rem) { .xo-banner { font-size: 0.875rem; } .xo-banner [data-xo-restart] { display: none; } }
+.xo-coach-step { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.55rem; border-radius: 9999px; background: rgb(255 255 255 / 0.2); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .xo-page { background: var(--color-gray-50); }
 
 .xo-card { border-radius: 0.75rem; border: 1px solid var(--color-border); background: var(--color-card); }
@@ -674,13 +681,15 @@ html {
 .xo .xo-btn-outline-white:hover { background: rgb(255 255 255 / 0.12); }
 .xo .xo-link-button { background: transparent; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .xo .xo-chip { padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-dark-blue); font-size: 0.75rem; font-weight: 500; }
-.xo .xo-chip:hover { border-color: var(--color-primary); color: var(--color-primary-hover); }
+.xo .xo-chip:hover, .xo .xo-chip.xo-nudge { border-color: var(--color-primary); color: var(--color-primary-hover); }
 .xo .xo-text-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-primary); font-size: 0.875rem; font-weight: 600; }
 .dark .xo .xo-text-link { color: #7ab3ff; }
+/* The control for the next step: a ring that keeps pulsing until it is used, a still ring without motion */
+.xo .xo-nudge { box-shadow: 0 0 0 3px rgb(0 104 255 / 0.35); }
 @media (prefers-reduced-motion: no-preference) {
-  .xo .xo-pulse { animation: xo-pulse 1.8s ease-out 3; }
+  .xo .xo-nudge { animation: xo-nudge 1.6s ease-out infinite; }
 }
-@keyframes xo-pulse { 0% { box-shadow: 0 0 0 0 rgb(0 104 255 / 0.45); } 100% { box-shadow: 0 0 0 12px rgb(0 104 255 / 0); } }
+@keyframes xo-nudge { 0% { box-shadow: 0 0 0 0 rgb(0 104 255 / 0.55); } 70%, 100% { box-shadow: 0 0 0 12px rgb(0 104 255 / 0); } }
 
 .xo .xo-label { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--color-dark-blue); }
 .xo .xo-input { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-card); color: var(--color-dark-blue); font-size: 0.95rem; }
