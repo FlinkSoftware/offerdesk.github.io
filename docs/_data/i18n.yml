@@ -204,6 +204,8 @@ nl:
   features:
     enlarge: "Vergroot"
     close: "Sluiten"
+    tap_hint: "Tik om te vergroten"
+    swipe_hint: "Veeg opzij om alles te zien"
     title_prefix: "Alles bij de klus,"
     title_highlight: "niets in je hoofd"
     intro: "Van de eerste foto tot het geld op je rekening: alles van een klus staat bij elkaar."
@@ -229,6 +231,7 @@ nl:
             full_dark: "/images/offerdesk/app-opname-dark.webp"
             alt: "Het tabblad Opname van een offerte: de opname voor een laadpaal met de meterkast, de afstand en foto's"
           - src: "/images/offerdesk/crop-opnamelijst.webp"
+            wide: true
             src_dark: "/images/offerdesk/crop-opnamelijst-dark.webp"
             full: "/images/offerdesk/app-opnamelijst.webp"
             full_dark: "/images/offerdesk/app-opnamelijst-dark.webp"
@@ -996,6 +999,8 @@ en:
   features:
     enlarge: "Enlarge"
     close: "Close"
+    tap_hint: "Tap to enlarge"
+    swipe_hint: "Swipe to see all of it"
     title_prefix: "Everything with the job,"
     title_highlight: "nothing in your head"
     intro: "From the first photo to the money on your account: everything about a job stays together."
@@ -1020,6 +1025,7 @@ en:
             full_dark: "/images/offerdesk/app-opname-dark.webp"
             alt: "The Intake tab of a quote: the intake for a charge point with the meter cupboard, the distance and photos"
           - src: "/images/offerdesk/crop-opnamelijst.webp"
+            wide: true
             src_dark: "/images/offerdesk/crop-opnamelijst-dark.webp"
             full: "/images/offerdesk/app-opnamelijst.webp"
             full_dark: "/images/offerdesk/app-opnamelijst-dark.webp"
