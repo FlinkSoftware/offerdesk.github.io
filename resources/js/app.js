@@ -143,7 +143,20 @@ function whenShown(el){
           lightbox.showModal();
         });
       });
-      lightbox.addEventListener('close', () => { image.removeAttribute('src'); image.alt = ''; });
+      // On a phone a screenshot fitted to the screen is too small to read: show it at the size it was taken (the files
+      // are made at twice that) in a box you swipe through, capped so a very wide one stays manageable.
+      const scroller = lightbox.querySelector('[data-lightbox-scroll]');
+      const swipe = lightbox.querySelector('[data-lightbox-swipe]');
+      const phone = window.matchMedia('(max-width: 39.99rem)');
+      image.addEventListener('load', () => {
+        const wide = phone.matches && image.naturalWidth / 2 > scroller.clientWidth;
+        image.style.width = wide ? `${Math.min(image.naturalWidth / 2, 1000)}px` : '';
+        image.style.maxWidth = wide ? 'none' : '';
+        image.style.maxHeight = wide ? 'none' : '';
+        scroller.scrollTo(0, 0);
+        swipe.hidden = !wide;
+      });
+      lightbox.addEventListener('close', () => { image.removeAttribute('src'); image.alt = ''; swipe.hidden = true; });
       lightbox.querySelectorAll('[data-lightbox-mode]').forEach((button) => button.addEventListener('click', () => {
         const dark = button.dataset.lightboxMode === 'dark';
         image.src = dark ? lightbox.dataset.srcDark : lightbox.dataset.srcLight;
