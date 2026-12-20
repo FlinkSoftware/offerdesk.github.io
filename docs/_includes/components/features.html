@@ -3,11 +3,11 @@
 {% assign i18n = site.data.i18n[lang] %}
 {% comment %}Home shows the blocks of the job; "only='more'" (the unpublished page /mogelijkheden/) shows the
 sections marked page: more in i18n.yml{% endcomment %}
-{% if include.only == 'more' %}{% assign sections = i18n.features.sections | where: 'page', 'more' %}{% else %}{% assign sections = i18n.features.sections | where_exp: 's', 's.page != "more"' %}{% endif %}
+{% if include.only == 'all' %}{% assign sections = i18n.features.sections %}{% elsif include.only == 'more' %}{% assign sections = i18n.features.sections | where: 'page', 'more' %}{% else %}{% assign sections = i18n.features.sections | where_exp: 's', 's.page != "more"' %}{% endif %}
 <div id="feature-section" class="bg-white py-16 sm:py-24 lg:py-32">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
         <div class="text-center mb-12 sm:mb-14">
-            {% if include.only == 'more' %}
+            {% if include.only %}
             <h1 class="heading-2">{{ i18n.features.more_title }}</h1>
             <p class="mx-auto mt-5 max-w-2xl body-large text-gray-700">{{ i18n.features.more_intro }}</p>
             {% else %}

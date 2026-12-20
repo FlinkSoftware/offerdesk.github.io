@@ -4,7 +4,7 @@
 
 Website: https://offerdesk.nl (Nederlands), https://offerdesk.nl/en/ (English)
 App: https://app.offerdesk.nl
-Maker: Flink Software B.V., Nederland. Contact: info@offerdesk.com
+Maker: Flink Software B.V., Nederland. Contact: info@offerdesk.nl
 Algemene voorwaarden: https://offerdesk.nl/algemene-voorwaarden/ · Privacyverklaring: https://offerdesk.nl/privacyverklaring/
 
 ## Wat is OfferDesk

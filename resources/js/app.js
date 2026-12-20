@@ -1,71 +1,36 @@
-// Typewriter effect for span#types
-(function(){
-  function setupTypewriter(){
-    const el = document.getElementById('types');
-    if (!el) return;
-    const parsedTypes = (el.dataset.types || '')
-      .split(',')
-      .map((label) => label.trim())
-      .filter(Boolean);
-    const fallbackTypes = ['vloerenbedrijven','CV-installateurs','zonnepaneelinstallateurs','elektriciens','loodgieters','schilders','onderhoudsbedrijven','servicebedrijven'];
-    const labels = parsedTypes.length ? parsedTypes : fallbackTypes;
-    if (typeof window.Typewriter !== 'function') {
-      el.textContent = labels[0] || 'installateurs';
-      return;
-    }
-    const tw = new window.Typewriter(el, {
-      loop: true,
-      autoStart: true,
-      delay: 55,
-      deleteSpeed: 35,
-      cursor: '|'
-    });
-    labels.forEach((label) => {
-      tw.typeString(label)
-        .pauseFor(1200)
-        .deleteAll();
-    });
-    if (typeof tw.start === 'function') tw.start();
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupTypewriter);
-  } else {
-    setupTypewriter();
-  }
-})();
+// Typed words (the trades in "Gemaakt voor vakmensen zoals …", the share band, feature titles): the word on screen is
+// selected, as if by a cursor, and the next one is typed over it. The line is never empty and never rests on half
+// a word; its slot is as wide as the longest word, so nothing moves, and screen readers get the full sentence.
+const TYPED = { SELECT: 500, TYPE: 55 };
+const typedWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function typeOver(el, text){
+  el.classList.add('is-selected');
+  await typedWait(TYPED.SELECT);
+  el.classList.remove('is-selected', 'is-struck');
+  el.classList.add('is-typing');
+  const chars = Array.from(text);
+  for (let i = 1; i <= chars.length; i++) { el.textContent = chars.slice(0, i).join(''); await typedWait(TYPED.TYPE); }
+  el.classList.remove('is-typing');
+}
+// Resolves once the element is on screen and the tab is visible, so nothing types where nobody looks
+function whenShown(el){
+  let visible = false;
+  new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); }).observe(el);
+  return () => new Promise((resolve) => {
+    if (visible && !document.hidden) return resolve();
+    const check = setInterval(() => { if (visible && !document.hidden) { clearInterval(check); resolve(); } }, 300);
+  });
+}
 
-// Hero: one example offer per trade. Without JavaScript the first shows; here a random one on every load, and
-// every 10 seconds the next trade. It holds while the pointer or focus is on the examples or the tab is in the
-// background, stops for good once a visitor picks a trade, and never runs for people who prefer reduced motion.
+// Hero: one example offer per trade. It stands still on the first until the visitor picks another trade.
 (function(){
-  const INTERVAL = 10000;
   function setupHeroMocks(){
     const tabs = Array.from(document.querySelectorAll('[data-hero-tab]'));
     const mocks = Array.from(document.querySelectorAll('[data-hero-mock]'));
-    if (mocks.length < 2) return;
-    let current = 0;
-    function show(index){
-      current = Number(index);
-      mocks.forEach((mock) => { mock.hidden = mock.dataset.heroMock !== String(current); });
-      tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.heroTab === String(current))));
-    }
-    show(Math.floor(Math.random() * mocks.length));
-
-    const area = document.querySelector('.hero-mocks');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let picked = false;
-    let held = false;
-    let timer = null;
-    tabs.forEach((tab) => tab.addEventListener('click', () => { picked = true; clearInterval(timer); show(tab.dataset.heroTab); }));
-    if (reduced || !area) return;
-    area.addEventListener('pointerenter', () => { held = true; });
-    area.addEventListener('pointerleave', () => { held = false; });
-    area.addEventListener('focusin', () => { held = true; });
-    area.addEventListener('focusout', () => { held = false; });
-    timer = setInterval(() => {
-      if (picked || held || document.hidden) return;
-      show((current + 1) % mocks.length);
-    }, INTERVAL);
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      mocks.forEach((mock) => { mock.hidden = mock.dataset.heroMock !== tab.dataset.heroTab; });
+      tabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
+    }));
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setupHeroMocks);
@@ -75,13 +40,12 @@
 })();
 
 // Navigation: on the home page the link of the section you are reading lights up as you scroll. A link
-// covers the sections up to the next link's, so the "Klantpagina" belongs to Features and the FAQ to Prices.
+// covers the sections up to the next link's, so the FAQ and the closing belong to Prices.
 // Other pages (the blog) get their current link from the template. A tap in the mobile menu closes it.
 (function(){
   const GROUPS = [
-    ['home', ['hero-section', 'process-section']],
-    ['features', ['feature-section', 'customer-view-section', 'suitable-for-section']],
-    ['pricing', ['pricing-section', 'integrations-section', 'faq-section', 'share-section']],
+    ['home', ['hero-section', 'steps-section', 'app-band', 'process-section', 'maker-section', 'suitable-for-section']],
+    ['pricing', ['pricing-section', 'faq-section', 'share-section', 'footer-cta']],
   ];
 
   function setupNavigation(){
@@ -252,48 +216,28 @@
   }
 })();
 
-// Share band: "Ken je een ondernemer die …" types a phrase, leaves it to read, crosses it out, and types the next;
-// every phrase gets the same time, the last one (with a wink) included, then it all starts over. Runs only while the
-// band is on screen; with reduced motion the last phrase stays as the page shows it.
+// Share band: "Ken je een ondernemer die …" shows a phrase, crosses it out and types the next one over it; the last
+// one (with a wink) stays a while longer before it starts over. With reduced motion the last phrase stays.
 (function(){
-  const TYPE = 45, DELETE = 22, READ = 1800, STRUCK = 900;
+  const READ = 1800, STRUCK = 900, LAST = 3600;
   function setupStrikeTyping(){
     const el = document.querySelector('[data-strike-phrases]');
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let phrases;
     try { phrases = JSON.parse(el.dataset.strikePhrases); } catch (error) { return; }
     if (!Array.isArray(phrases) || phrases.length < 2) return;
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    let visible = false;
-    const shown = () => new Promise((resolve) => {
-      if (visible && !document.hidden) return resolve();
-      const check = setInterval(() => { if (visible && !document.hidden) { clearInterval(check); resolve(); } }, 300);
-    });
-    new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); }).observe(el);
-
-    async function type(text){
-      el.classList.add('is-typing');
-      const chars = Array.from(text);
-      for (let i = 1; i <= chars.length; i++) { el.textContent = chars.slice(0, i).join(''); await wait(TYPE); }
-      el.classList.remove('is-typing');
-    }
-    async function erase(){
-      el.classList.add('is-typing');
-      el.classList.remove('is-struck');
-      const chars = Array.from(el.textContent);
-      for (let i = chars.length - 1; i >= 0; i--) { el.textContent = chars.slice(0, i).join(''); await wait(DELETE); }
-    }
+    const shown = whenShown(el);
     async function run(){
-      el.textContent = '';
-      for (;;) {
-        for (let i = 0; i < phrases.length; i++) {
-          await shown();
-          await type(phrases[i]);
-          await wait(READ);
+      for (let i = phrases.length - 1; ; i = (i + 1) % phrases.length) {
+        await shown();
+        if (i === phrases.length - 1) {
+          await typedWait(LAST);
+        } else {
+          await typedWait(READ);
           el.classList.add('is-struck');
-          await wait(STRUCK);
-          await erase();
+          await typedWait(STRUCK);
         }
+        await typeOver(el, phrases[(i + 1) % phrases.length]);
       }
     }
     run();
@@ -305,44 +249,25 @@
   }
 })();
 
-// Feature titles with words in turn: "Kijk bij de klant met een vaste opnamelijst." The word is erased and the next
-// one typed, each left to read for a moment; only while the title is on screen. With reduced motion, or without
-// JavaScript, the first word stays as the page shows it.
+// Words in turn: the trades on the home page, and feature titles ("Kijk bij de klant met een vaste opnamelijst").
+// Each word is left to read, then the next is typed over it; only while it is on screen. With reduced motion, or
+// without JavaScript, the first word stays as the page shows it.
 (function(){
-  const TYPE = 55, DELETE = 28, READ = 2200;
+  const READ = 2200;
   function setupWordTyping(){
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.querySelectorAll('[data-type-words]').forEach((el) => {
       let words;
       try { words = JSON.parse(el.dataset.typeWords); } catch (error) { return; }
       if (!Array.isArray(words) || words.length < 2) return;
-      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-      let visible = false;
-      const shown = () => new Promise((resolve) => {
-        if (visible && !document.hidden) return resolve();
-        const check = setInterval(() => { if (visible && !document.hidden) { clearInterval(check); resolve(); } }, 300);
-      });
-      new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); }).observe(el);
-
-      async function erase(){
-        el.classList.add('is-typing');
-        const chars = Array.from(el.textContent);
-        for (let i = chars.length - 1; i >= 0; i--) { el.textContent = chars.slice(0, i).join(''); await wait(DELETE); }
-      }
-      async function type(text){
-        const chars = Array.from(text);
-        for (let i = 1; i <= chars.length; i++) { el.textContent = chars.slice(0, i).join(''); await wait(TYPE); }
-        el.classList.remove('is-typing');
-      }
-      async function run(){
+      const shown = whenShown(el);
+      (async function run(){
         for (let i = 1; ; i = (i + 1) % words.length) {
           await shown();
-          await wait(READ);
-          await erase();
-          await type(words[i]);
+          await typedWait(READ);
+          await typeOver(el, words[i]);
         }
-      }
-      run();
+      })();
     });
   }
   if (document.readyState === 'loading') {

@@ -2,11 +2,12 @@
 layout: default
 lang: en
 locale: en_US
-title: Working together and layout
-description: Working with colleagues on the same quotes, and choosing how your quote looks.
+title: Features
+description: "Everything OfferDesk does: the visit at the customer's, photos, your purchase prices, what you keep, paying in parts, the order list, working together and the layout of your quote."
+alternate:
+  nl: /mogelijkheden/
+  en: /en/features/
 permalink: /en/features/
-sitemap: false
-noindex: true
+lightbox: true
 ---
-{% comment %}Not linked and not indexed: the two feature blocks that left the home page (page: more in i18n.yml){% endcomment %}
-{% include components/features.html only='more' %}
+{% include components/features.html only='all' %}

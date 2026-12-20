@@ -1,5 +1,14 @@
 title: OfferDesk
-email: info@offerdesk.com
+email: info@offerdesk.nl
+# The maker and the company on the home page ("Wie zit erachter?"). The photo, address and KvK number show once filled in.
+maker:
+  name: Adis
+  photo: ""
+company:
+  name: Flink Software B.V.
+  url: https://flinksoftware.com
+  address: ""
+  kvk: ""
 description: >-
   OfferDesk is voor vakbedrijven die werk aannemen op offerte: je ziet wat je aan een klus
   overhoudt, de klant zegt ja op zijn telefoon en je bestellijst staat klaar.
