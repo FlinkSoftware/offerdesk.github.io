@@ -6,10 +6,10 @@
 {% else %}
 {% assign home_href = '/' | relative_url %}
 {% endif %}
-{% assign feature_href = home_href | append: '#feature-section' %}
+{% if lang == 'en' %}{% assign feature_href = '/en/features/' | relative_url %}{% else %}{% assign feature_href = '/mogelijkheden/' | relative_url %}{% endif %}
 {% assign pricing_href = home_href | append: '#pricing-section' %}
 {% if lang == 'en' %}{% assign example_href = '/en/example-quote/' | relative_url %}{% else %}{% assign example_href = '/voorbeeld-offerte/' | relative_url %}{% endif %}
-{% if page.url contains '/blog/' %}{% assign nav_current = 'blog' %}{% elsif page.url contains 'voorbeeld-offerte' or page.url contains 'example-quote' %}{% assign nav_current = 'example' %}{% elsif page.url == home_href %}{% assign nav_current = 'home' %}{% endif %}
+{% if page.url contains '/blog/' %}{% assign nav_current = 'blog' %}{% elsif page.url contains 'voorbeeld-offerte' or page.url contains 'example-quote' %}{% assign nav_current = 'example' %}{% elsif page.url == feature_href %}{% assign nav_current = 'features' %}{% elsif page.url == home_href %}{% assign nav_current = 'home' %}{% endif %}
 <nav aria-label="{{ i18n.nav.label }}" class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
     <div class="flex lg:flex-1">
         <a href="{{ home_href }}" class="-m-1.5 flex items-center gap-2.5 p-1.5" aria-label="OfferDesk - Home">

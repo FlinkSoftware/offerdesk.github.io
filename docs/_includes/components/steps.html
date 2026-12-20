@@ -1,0 +1,73 @@
+<!-- How a job runs, in three steps that really follow each other. Each step shows a piece of the app at its real
+     size, built in HTML so it stays sharp and readable on a phone, instead of a shrunken screenshot. -->
+{% assign lang = page.lang | default: site.default_lang | default: 'nl' %}
+{% assign t = site.data.i18n[lang].steps %}
+{% if lang == 'en' %}{% assign more_href = '/en/features/' %}{% else %}{% assign more_href = '/mogelijkheden/' %}{% endif %}
+<div id="steps-section" class="border-y border-border bg-gray-50 py-16 sm:py-20 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <h2 class="heading-2 max-w-2xl">{{ t.title }}</h2>
+
+        <ol class="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 sm:mt-14 lg:grid-cols-3">
+            {% for item in t.items %}
+            <li class="flex flex-col">
+                <span class="step-number" aria-hidden="true">{{ forloop.index }}</span>
+                <h3 class="mt-4 heading-4">{{ item.title }}</h3>
+                <p class="mt-2 body-large text-gray-700">{{ item.text }}</p>
+
+                <div class="mt-6 flex-1">
+                {% if forloop.index == 1 %}
+                    <figure class="step-card" aria-label="{{ t.lines_label }}">
+                        <table class="step-lines w-full text-left tabular-nums">
+                            <thead><tr>{% for head in t.lines_head %}<th scope="col"{% unless forloop.first %} class="text-right"{% endunless %}>{{ head }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for line in t.lines %}
+                                <tr>
+                                    <th scope="row">{{ line[0] }}</th>
+                                    <td class="text-right text-gray-600">{{ line[1] }}</td>
+                                    <td class="text-right">{{ line[2] }}</td>
+                                    <td class="text-right font-semibold text-emerald-700">{{ line[3] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </figure>
+                {% elsif forloop.index == 2 %}
+                    <figure class="step-phone" aria-label="{{ t.phone_label }}">
+                        <div class="step-phone-screen">
+                            <p class="text-sm font-semibold text-gray-600">{{ t.phone_company }}</p>
+                            <p class="mt-1 text-lg font-bold text-dark-blue">{{ t.phone_title }}</p>
+                            <p class="text-sm text-gray-600">{{ t.phone_subtitle }}</p>
+                            <div class="mt-4 flex items-baseline justify-between gap-3 border-t border-border pt-3">
+                                <span class="text-sm text-gray-600">{{ t.phone_total_label }}</span>
+                                <span class="text-lg font-bold text-dark-blue tabular-nums">{{ t.phone_total }}</span>
+                            </div>
+                            <p class="mt-3 text-sm leading-6 text-gray-700">{{ t.phone_pay }}</p>
+                            <span class="step-phone-accept mt-4">{{ t.phone_accept }}</span>
+                            <span class="step-phone-ask mt-2">{{ t.phone_question }}</span>
+                        </div>
+                    </figure>
+                {% else %}
+                    <figure class="step-card" aria-label="{{ t.order_label }}">
+                        <p class="text-base font-bold text-dark-blue">{{ t.order_title }}</p>
+                        <p class="text-sm text-gray-600">{{ t.order_meta }}</p>
+                        <ul class="mt-3 divide-y divide-border border-y border-border">
+                            {% for line in t.order_lines %}
+                            <li class="flex justify-between gap-4 py-2 text-base"><span class="text-dark-blue">{{ line[0] }}</span><span class="font-semibold text-dark-blue tabular-nums">{{ line[1] }}</span></li>
+                            {% endfor %}
+                        </ul>
+                        <p class="mt-3 flex flex-wrap items-center justify-between gap-2 text-base">
+                            <span class="text-dark-blue">{{ t.order_paid }}</span>
+                            <span class="step-status">{{ t.order_paid_status }}</span>
+                        </p>
+                    </figure>
+                {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+
+        <p class="mt-12">
+            <a href="{{ more_href | relative_url }}" class="text-link">{{ t.more }}</a>
+        </p>
+    </div>
+</div>

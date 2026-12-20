@@ -241,14 +241,14 @@
       "url": "https://offerdesk.nl",
       "logo": "https://offerdesk.nl/images/logo-v2.svg",
       "description": "{% if lang == 'en' %}Quoting software for trade businesses. You know what a job leaves you before you send the quote.{% else %}Offertesoftware voor vakbedrijven. Je weet wat je aan een klus overhoudt vóórdat je de offerte verstuurt.{% endif %}",
-      "address": { "@type": "PostalAddress", "addressCountry": "NL" },
+      "address": { "@type": "PostalAddress", "streetAddress": "Hollandiaweg 3", "postalCode": "6541 BL", "addressLocality": "Nijmegen", "addressCountry": "NL" },
       "sameAs": [
         "https://www.linkedin.com/company/offerdesk"
       ],
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "Customer Service",
-        "email": "info@offerdesk.com"
+        "email": "info@offerdesk.nl"
       }
     }
     </script>
@@ -383,7 +383,7 @@
             </div>
         </footer>
     </div>
-    {% if page.url == '/' or page.url == '/en/' %}
+    {% if page.lightbox %}
     {% comment %}The screenshots in the features section open here at full size (app.js fills in the image).
     Escape, the close button and a click beside the image close it; without JavaScript the screenshots stay plain images.{% endcomment %}
     <dialog id="lightbox" aria-label="{{ i18n.features.enlarge }}" class="m-auto max-h-none max-w-none bg-transparent p-4 sm:p-8 backdrop:bg-dark-blue/85">
@@ -400,7 +400,7 @@
             </button>
         </figure>
     </dialog>
-    <script defer src="{{ '/js/lib/typewriter-core.js' | relative_url }}"></script>{% endif %}
+    {% endif %}
     <script defer src="{{ '/js/app.js' | relative_url }}"></script>
     {% if page.example_offer %}<script defer src="{{ '/js/example-offer.js' | relative_url }}"></script>{% endif %}
 </body>

@@ -1,0 +1,41 @@
+<!-- Who is behind OfferDesk: the maker, the company and a direct line. The company details come from _config.yml
+     (site.company) and only show once they are filled in. -->
+{% assign lang = page.lang | default: site.default_lang | default: 'nl' %}
+{% assign t = site.data.i18n[lang].maker %}
+<div id="maker-section" class="scroll-mt-24 bg-white py-16 sm:py-20 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+            <div class="flex flex-col gap-5 sm:flex-row sm:gap-6">
+                {% include components/maker-photo.html size="large" %}
+                <div class="min-w-0">
+                    <h2 class="heading-2">{{ t.title }}</h2>
+                    <div class="mt-5 max-w-2xl space-y-4 body-large text-gray-700">
+                        {% for paragraph in t.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                    </div>
+                </div>
+            </div>
+            <dl class="maker-facts self-start">
+                <div>
+                    <dt>{{ t.contact_label }}</dt>
+                    <dd><a href="mailto:{{ site.email }}" class="font-semibold text-primary hover:text-primary-hover">{{ site.email }}</a></dd>
+                </div>
+                <div>
+                    <dt>{{ t.company_label }}</dt>
+                    <dd><a href="{{ site.company.url }}" class="text-dark-blue hover:text-primary">{{ site.company.name }}</a>{% if site.company.address and site.company.address != "" %}<br>{{ site.company.address }}{% endif %}</dd>
+                </div>
+                {% if site.company.phone %}
+                <div>
+                    <dt>{{ t.phone_label }}</dt>
+                    <dd><a href="tel:{{ site.company.phone_link }}" class="text-dark-blue hover:text-primary tabular-nums">{{ site.company.phone }}</a></dd>
+                </div>
+                {% endif %}
+                {% if site.company.kvk and site.company.kvk != "" %}
+                <div>
+                    <dt>{{ t.kvk_label }}</dt>
+                    <dd class="tabular-nums">{{ site.company.kvk }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+</div>

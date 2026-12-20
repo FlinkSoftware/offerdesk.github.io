@@ -1,35 +1,16 @@
-<!-- Footer CTA -->
+<!-- Closing: one button, and a direct line for whoever wants to ask something first -->
 {% assign lang = page.lang | default: site.default_lang | default: 'nl' %}
 {% assign i18n = site.data.i18n[lang] %}
-<div id="footer-cta" class="bg-white py-12 sm:py-20 lg:py-30">
+<div id="footer-cta" class="bg-white py-16 sm:py-20 lg:py-24">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
-        <div
-            class="bg-gradient-to-br from-primary to-primary/90 rounded-3xl p-8 sm:p-12 lg:p-16 text-center shadow-2xl relative overflow-hidden">
-            <div class="absolute -top-32 -left-32 h-80 w-80 bg-white/10 rounded-full blur-3xl"></div>
-            <div class="absolute -bottom-32 -right-32 h-80 w-80 bg-secondary/10 rounded-full blur-3xl"></div>
-
-            <div class="relative z-10">
-                <h2 class="heading-2 text-white">{{ i18n.footer_cta.title_prefix }} <span class="text-white">{{ i18n.footer_cta.title_highlight }}</span></h2>
-                <p class="mt-6 body-large text-white max-w-2xl mx-auto">{{ i18n.footer_cta.intro }}</p>
-
-                <div class="mt-10 sm:mt-12 flex flex-col sm:flex-row gap-4 justify-center items-center">
-                    <a href="https://app.offerdesk.nl/sign-up"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="rounded-lg bg-white px-8 py-3.5 text-sm font-semibold tracking-tight text-primary shadow-lg transition-colors hover:bg-gray-100 sm:text-base">
-                        {{ i18n.nav.sign_up }}
-                    </a>
-                    {% if lang == 'en' %}{% assign example_href = '/en/example-quote/' %}{% else %}{% assign example_href = '/voorbeeld-offerte/' %}{% endif %}
-                    <a href="{{ example_href | relative_url }}"
-                       class="rounded-lg border-2 border-white px-8 py-3 text-sm font-semibold tracking-tight text-white transition-colors hover:bg-white hover:text-primary sm:text-base">
-                        {{ i18n.footer_cta.example_cta }}
-                    </a>
-                </div>
-
-                <div class="mt-8 text-white text-sm">
-                    <p>{{ i18n.footer_cta.questions }} <a href="mailto:{{ site.email }}" class="font-semibold text-white hover:text-white">{{ site.email }}</a></p>
-                </div>
-            </div>
+        <div class="closing-card rounded-3xl bg-dark-blue px-6 py-12 sm:px-12 sm:py-16 lg:px-16">
+            <h2 class="heading-2 max-w-2xl text-white">{{ i18n.footer_cta.title }}</h2>
+            <p class="mt-4 max-w-2xl body-large text-white/85">{{ i18n.footer_cta.intro }}</p>
+            <a href="https://app.offerdesk.nl/sign-up" target="_blank" rel="noopener noreferrer"
+               class="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-8 py-3.5 text-base font-semibold text-white shadow-lg transition-colors hover:bg-primary-hover sm:w-auto">
+                {{ i18n.nav.sign_up }}
+            </a>
+            <p class="mt-6 text-base text-white/85">{{ i18n.footer_cta.questions }} <a href="mailto:{{ site.email }}" class="font-semibold text-white underline underline-offset-4">{{ site.email }}</a></p>
         </div>
     </div>
 </div>

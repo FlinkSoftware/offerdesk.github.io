@@ -1,0 +1,7 @@
+{% comment %}The maker's photo, or his initial until there is one (site.maker.photo in _config.yml){% endcomment %}
+{% if include.size == 'large' %}{% assign photo_class = 'h-20 w-20 text-2xl' %}{% else %}{% assign photo_class = 'h-12 w-12 text-lg' %}{% endif %}
+{% if site.maker.photo and site.maker.photo != "" %}
+<img src="{{ site.maker.photo | relative_url }}" alt="{{ site.maker.name }}" width="160" height="160" loading="lazy" class="{{ photo_class }} shrink-0 rounded-full object-cover">
+{% else %}
+<span class="maker-initial {{ photo_class }}" aria-hidden="true">{{ site.maker.name | slice: 0 }}</span>
+{% endif %}

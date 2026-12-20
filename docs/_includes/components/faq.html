@@ -13,7 +13,7 @@
             <p class="mx-auto mt-5 max-w-2xl body-large text-gray-700">{{ i18n.faq.page_intro }}</p>
         </div>
         {% else %}
-        <h2 class="heading-2 text-center mb-16 sm:mb-20">{{ i18n.faq.title_prefix }} <span class="text-primary">{{ i18n.faq.title_highlight }}</span> {{ i18n.faq.title_suffix }}</h2>
+        <h2 class="heading-2 mb-10 sm:mb-14">{{ i18n.faq.title }}</h2>
         {% endif %}
         {% comment %}Two columns from large screens: the first half of the questions left, the rest right{% endcomment %}
         {% assign half = items.size | plus: 1 | divided_by: 2 %}

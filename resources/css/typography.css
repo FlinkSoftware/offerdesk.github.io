@@ -147,22 +147,16 @@
 
 /* Standard Body Text */
 .body {
-  font-size: 0.875rem; /* 14px */
+  font-size: 1rem; /* 16px */
   font-weight: 400;
   line-height: 1.625; /* relaxed */
 }
 
 /* Small Body Text */
 .body-small {
-  font-size: 0.75rem; /* 12px */
+  font-size: 0.875rem; /* 14px: nothing on the site smaller than this */
   font-weight: 400;
   line-height: 1.5;
-}
-
-@media (min-width: 640px) {
-  .body-small {
-    font-size: 0.875rem; /* 14px */
-  }
 }
 
 /* ============================================
@@ -171,32 +165,20 @@
 
 /* Primary Button */
 .button-primary {
-  font-size: 0.875rem; /* 14px */
+  font-size: 1rem; /* 16px */
   font-weight: 600; /* semibold */
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--color-white);
 }
 
-@media (min-width: 640px) {
-  .button-primary {
-    font-size: 1rem; /* 16px */
-  }
-}
-
 /* Secondary Button */
 .button-secondary {
-  font-size: 0.875rem; /* 14px */
+  font-size: 1rem; /* 16px */
   font-weight: 600; /* semibold */
   line-height: 1.5;
   letter-spacing: -0.01em;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@media (min-width: 640px) {
-  .button-secondary {
-    font-size: 1rem; /* 16px */
-  }
 }
 
 /* ============================================
