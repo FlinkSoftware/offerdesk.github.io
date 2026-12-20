@@ -199,6 +199,7 @@ nl:
     phone_label: "Bel ons"
     company_label: "Het bedrijf"
     kvk_label: "KvK"
+    vat_label: "Btw-id"
 
   features:
     enlarge: "Vergroot"
@@ -990,6 +991,7 @@ en:
     phone_label: "Call us"
     company_label: "The company"
     kvk_label: "Chamber of Commerce"
+    vat_label: "VAT ID"
 
   features:
     enlarge: "Enlarge"

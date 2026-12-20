@@ -35,6 +35,12 @@
                     <dd class="tabular-nums">{{ site.company.kvk }}</dd>
                 </div>
                 {% endif %}
+                {% if site.company.vat %}
+                <div>
+                    <dt>{{ t.vat_label }}</dt>
+                    <dd class="tabular-nums">{{ site.company.vat }}</dd>
+                </div>
+                {% endif %}
             </dl>
         </div>
     </div>
