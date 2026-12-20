@@ -38,7 +38,7 @@ nl:
       - "Zonder te betalen"
       - "Maandelijks opzegbaar"
     maker_strong: "Gemaakt door Adis, Flink Software."
-    maker: "We zoeken de eerste tien vakbedrijven die met ons meedenken."
+    maker: "Je mailt met de mensen die het bouwen."
     maker_link: "Wie zijn wij?"
     mock_labels:
       trades: "Voorbeeld voor"
@@ -194,11 +194,12 @@ nl:
     title: "Wie zit erachter?"
     paragraphs:
       - "Ik ben Adis. Met Flink Software bouw ik OfferDesk, voor vakbedrijven die willen weten wat ze aan een klus overhouden. Geen callcenter: je mailt met de mensen die het bouwen."
-      - "We zoeken de eerste tien vakbedrijven die met ons meedenken. Je gebruikt OfferDesk in je eigen werk, vertelt ons wat er beter moet, en wij bouwen het. Mail me gerust."
+      - "Mis je iets, of werkt iets anders dan jij werkt? Mail me gerust. We lezen alles, en wat vakmensen ons vertellen bepaalt wat we hierna bouwen."
     contact_label: "Mail ons"
     phone_label: "Bel ons"
     company_label: "Het bedrijf"
     kvk_label: "KvK"
+    vat_label: "Btw-id"
 
   features:
     enlarge: "Vergroot"
@@ -829,7 +830,7 @@ en:
       - "Without paying"
       - "Cancel monthly"
     maker_strong: "Made by Adis, Flink Software."
-    maker: "We are looking for the first ten trade businesses to think along with us."
+    maker: "You email the people who build it."
     maker_link: "Who are we?"
     mock_labels:
       trades: "Example for"
@@ -985,11 +986,12 @@ en:
     title: "Who is behind it?"
     paragraphs:
       - "I am Adis. With Flink Software I build OfferDesk, for trade businesses that want to know what a job leaves them. No call centre: you email the people who build it."
-      - "We are looking for the first ten trade businesses to think along with us. You use OfferDesk in your own work, tell us what should be better, and we build it. Feel free to email me."
+      - "Missing something, or does something work differently from how you work? Feel free to email me. We read everything, and what tradespeople tell us decides what we build next."
     contact_label: "Email us"
     phone_label: "Call us"
     company_label: "The company"
     kvk_label: "Chamber of Commerce"
+    vat_label: "VAT ID"
 
   features:
     enlarge: "Enlarge"
