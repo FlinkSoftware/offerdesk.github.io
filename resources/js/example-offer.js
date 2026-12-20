@@ -11,11 +11,10 @@
   const $ = (selector) => root.querySelector(selector);
   const $$ = (selector) => root.querySelectorAll(selector);
 
-  // The quote: the same lines and totals as the sheet in /voorbeeld/ (rendered by the app's template)
+  // The quote: the same lines and totals as the PDF in /voorbeeld/ (rendered by the app's template)
   const TOTAL_EXCL = 7854;
+  const VAT = 1649.34;
   const TOTAL_INCL = 9503.34;
-  const PAGE_WIDTH = 794;
-  const PAGE_HEIGHT = 1123;
 
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => (key in values ? values[key] : match));
   const money = (amount) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(amount);
@@ -57,10 +56,62 @@
 
   function step(index) {
     state.steps.add(index);
-    $$('[data-xo-step]').forEach((element) => {
-      element.classList.toggle('is-done', state.steps.has(Number(element.dataset.xoStep)));
-    });
+    coach();
   }
+
+  // ---------------------------------------------------------------- what to do next: the bar above the page says
+  // it, the step in the list lights up and the control for it pulses, so a visitor never has to guess
+
+  const STEP_OF = { code: 0, question: 1, typing: 1, accept: 2, pay: 3 };
+  function nextTask() {
+    if (state.stage === 'code') return 'code';
+    if (state.status === 'REJECTED') return 'declined';
+    if (state.typing) return 'typing';
+    if (state.terms[0].status === 'PAID') return 'done';
+    if (state.status === 'ACCEPTED') return 'pay';
+    return state.steps.has(1) ? 'accept' : 'question';
+  }
+  function target(task) {
+    if (task === 'code') return $('[data-xo-code-form] [type="submit"]');
+    if (task === 'question') return $('[data-xo-suggestions]').hidden ? $('[data-xo-question]') : $('[data-xo-suggestion]');
+    if (task === 'accept') return $('[data-xo-open-accept]');
+    if (task === 'pay') return $('[data-xo-terms] .xo-btn-primary');
+    return null;
+  }
+  function nudge(control) {
+    $$('.xo-nudge').forEach((element) => element.classList.toggle('xo-nudge', false));
+    if (control) control.classList.add('xo-nudge');
+  }
+  function coach() {
+    const task = nextTask();
+    const current = STEP_OF[task];
+    $$('[data-xo-step]').forEach((element) => {
+      const index = Number(element.dataset.xoStep);
+      element.classList.toggle('is-done', state.steps.has(index));
+      element.classList.toggle('is-current', index === current && !state.steps.has(index));
+    });
+    $('[data-xo-coach]').hidden = false;
+    const stepLabel = $('[data-xo-coach-step]');
+    stepLabel.hidden = current === undefined;
+    if (current !== undefined) stepLabel.textContent = fill(T.coach_step, { n: current + 1 });
+    $('[data-xo-coach-text]').textContent = T.coach[task];
+    const control = target(task);
+    nudge(control);
+    $('[data-xo-show]').hidden = !control || task === 'code';
+  }
+  function show() {
+    const control = target(nextTask());
+    if (!control) return;
+    control.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    control.focus({ preventScroll: true });
+  }
+  $('[data-xo-show]').addEventListener('click', show);
+  $('[data-xo-start]').addEventListener('click', (event) => {
+    event.preventDefault();
+    if (state.stage !== 'code') { show(); return; }
+    $('.xo-window').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target('code').focus({ preventScroll: true });
+  });
 
   const toast = $('[data-xo-toast]');
   let toastTimer;
@@ -98,32 +149,28 @@
     $('.xo-window').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // ---------------------------------------------------------------- the quote on its A4 sheet
+  // ---------------------------------------------------------------- the way to the decision and to the questions
 
-  const sheet = $('[data-xo-sheet]');
-  const frame = $('[data-xo-sheet-frame]');
-  let pageHeight = PAGE_HEIGHT;
-  function fit() {
-    const scale = Math.min(1, sheet.clientWidth / PAGE_WIDTH);
-    frame.style.width = `${PAGE_WIDTH}px`;
-    frame.style.height = `${pageHeight}px`;
-    frame.style.transform = `scale(${scale})`;
-    sheet.style.height = `${pageHeight * scale}px`;
+  const decision = $('[data-xo-decision]');
+  const bar = $('[data-xo-bar]');
+  let decisionInView = false;
+  function renderBar() {
+    bar.hidden = state.stage !== 'offer' || state.status !== 'OPEN' || decisionInView;
   }
-  frame.addEventListener('load', () => {
-    pageHeight = Math.max(PAGE_HEIGHT, frame.contentDocument?.documentElement.scrollHeight ?? 0);
-    fit();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      decisionInView = entries.some((entry) => entry.isIntersecting);
+      renderBar();
+    }).observe(decision);
+  }
+  $('[data-xo-to-decision]').addEventListener('click', () => {
+    decision.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    decision.focus({ preventScroll: true });
   });
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(sheet);
-  fetch(T.sheet_file)
-    .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
-    .then((html) => {
-      frame.srcdoc = html
-        .replace('%%DATE%%', longDate(sent))
-        .replace('%%EXPIRY%%', longDate(expiry))
-        .replace('</head>', '<style>html { background: #fff; } body { margin: 0 !important; }</style></head>');
-    })
-    .catch((error) => console.error('The example quote could not be loaded', error));
+  $('[data-xo-to-questions]').addEventListener('click', () => {
+    $('[data-xo-questions]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('[data-xo-question]').focus({ preventScroll: true });
+  });
 
   // ---------------------------------------------------------------- questions and answers
 
@@ -134,6 +181,7 @@
     question.value = T.suggestion;
     send.disabled = state.typing;
     question.focus();
+    nudge(send);
   });
   $('[data-xo-question-form]').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -154,6 +202,7 @@
       state.typing = false;
       state.messages.push({ id: id + 1, kind: 'answer', author: T.thread.author, text: answer, at: new Date(), replyTo: id });
       renderMessages();
+      coach();
     }, 2200);
   });
 
@@ -215,12 +264,13 @@
     if (!named || !agreed) return;
     acceptDialog.close();
     state.status = 'ACCEPTED';
+    state.acceptedAt = new Date();
     state.terms[0].status = 'REQUESTED';
     render();
     step(2);
     note('accepted');
     track('accepted');
-    $('[data-xo-terms]').closest('section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('[data-xo-payments]').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   $('[data-xo-open-decline]').addEventListener('click', () => {
@@ -268,7 +318,7 @@
         note('paid');
         const done = $('[data-xo-done]');
         done.hidden = false;
-        $('[data-xo-terms]').closest('section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('[data-xo-payments]').scrollIntoView({ behavior: 'smooth', block: 'center' });
         // A moment on the paid deposit, then on to what it brings the business
         setTimeout(() => {
           if (!done.hidden) done.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -289,12 +339,12 @@
       row.className = 'flex items-start justify-between gap-3';
       const left = document.createElement('div');
       left.className = 'flex min-w-0 flex-col';
-      left.innerHTML = '<span class="text-sm font-semibold text-dark-blue"></span><span class="text-xs text-gray-600"></span>';
+      left.innerHTML = '<span class="text-base font-semibold text-dark-blue"></span><span class="text-sm text-gray-600"></span>';
       left.children[0].textContent = term.description;
       left.children[1].textContent = term.due;
       const right = document.createElement('div');
       right.className = 'flex flex-col items-end gap-1';
-      right.innerHTML = '<span class="text-sm font-bold text-dark-blue"></span><span class="xo-pill"></span>';
+      right.innerHTML = '<span class="text-base font-bold text-dark-blue"></span><span class="xo-pill"></span>';
       right.children[0].textContent = money(term.amount);
       right.children[1].textContent = T.term_status[term.status];
       right.children[1].classList.add(term.status === 'PAID' ? 'is-success' : term.status === 'REQUESTED' ? 'is-warning' : 'is-neutral');
@@ -303,7 +353,7 @@
       if (term.status === 'REQUESTED') {
         const pay = document.createElement('button');
         pay.type = 'button';
-        pay.className = 'xo-btn xo-btn-primary xo-pulse';
+        pay.className = 'xo-btn xo-btn-primary';
         pay.textContent = fill(T.pay, { amount: money(term.amount) });
         pay.addEventListener('click', () => openPayment(index));
         item.append(pay);
@@ -315,12 +365,12 @@
   function render() {
     $$('[data-xo-stage]').forEach((element) => { element.hidden = element.dataset.xoStage !== state.stage; });
     $$('[data-xo-restart]').forEach((element) => { element.hidden = state.stage === 'code'; });
-    $('[data-xo-sent-on]').textContent = fill(T.sent_on, { date: moment(sent) });
-    $('[data-xo-date]').textContent = longDate(sent);
-    $('[data-xo-expiry]').textContent = longDate(expiry);
-    $('[data-xo-version]').textContent = fill(T.version_value, { date: moment(sent) });
     $('[data-xo-total-excl]').textContent = money(TOTAL_EXCL);
-    $('[data-xo-total-incl]').textContent = money(TOTAL_INCL);
+    $('[data-xo-vat]').textContent = money(VAT);
+    $$('[data-xo-total-incl]').forEach((element) => { element.textContent = money(TOTAL_INCL); });
+    const expiryLine = $('[data-xo-expiry]');
+    expiryLine.textContent = fill(T.valid_until, { date: longDate(expiry) });
+    expiryLine.hidden = state.status === 'ACCEPTED';
 
     const pill = $('[data-xo-status]');
     pill.textContent = { OPEN: T.status_open, ACCEPTED: T.status_accepted, REJECTED: T.status_rejected }[state.status];
@@ -329,19 +379,24 @@
     pill.classList.toggle('is-neutral', state.status === 'REJECTED');
     $('[data-xo-respond]').hidden = state.status !== 'OPEN';
 
-    const statusNote = $('[data-xo-status-note]');
+    // The decision card: the question while the quote is open, the confirmation once accepted
+    const accepted = state.status === 'ACCEPTED';
     const toPay = state.terms.find((term) => term.status === 'REQUESTED');
-    statusNote.hidden = state.status === 'OPEN';
-    statusNote.className = `xo-alert ${state.status === 'ACCEPTED' ? 'xo-alert-success' : 'xo-alert-info'}`;
-    if (state.status === 'ACCEPTED') {
-      statusNote.textContent = toPay
-        ? fill(T.accepted_pay_next, { term: inSentence(toPay.description), amount: money(toPay.amount) })
-        : T.accepted;
+    decision.classList.toggle('is-accepted', accepted);
+    $('[data-xo-decision-title]').textContent = accepted ? T.accepted_title : T.decision_title;
+    let text = fill(T.decision_text, { total: money(TOTAL_INCL) });
+    if (accepted) {
+      const next = toPay ? fill(T.accepted_pay_next, { term: inSentence(toPay.description), amount: money(toPay.amount) }) : T.accepted;
+      text = `${fill(T.accepted_on, { moment: moment(state.acceptedAt) })} ${next} ${T.keep_copy}`;
     }
-    else if (state.status === 'REJECTED') statusNote.textContent = T.rejected;
+    else if (state.status === 'REJECTED') text = T.rejected;
+    $('[data-xo-decision-text]').textContent = text;
+    $('[data-xo-download] span').textContent = accepted ? T.download_copy : T.download;
 
     renderTerms();
     renderMessages();
+    renderBar();
+    coach();
   }
 
   function restart() {
@@ -354,7 +409,6 @@
     question.value = '';
     send.disabled = true;
     toast.hidden = true;
-    step(-1);
     render();
     $('.xo-window').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
