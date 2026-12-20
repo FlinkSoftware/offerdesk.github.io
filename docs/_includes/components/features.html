@@ -18,55 +18,57 @@ sections marked page: more in i18n.yml{% endcomment %}
             {% endif %}
         </div>
 
-        <div class="space-y-14 sm:space-y-16 lg:space-y-20">
+        <div class="space-y-20 sm:space-y-24 lg:space-y-28">
             {% for feature in sections %}
-            <div class="flex flex-col {% cycle 'lg:flex-row', 'lg:flex-row-reverse' %} items-center gap-8 lg:gap-12 py-3 sm:py-4">
-                <div class="w-full lg:flex-[5_1_0%] lg:min-w-0 flex flex-col justify-center">
-                    <div class="eyebrow inline-block px-4 py-1.5 bg-primary/10 rounded-full w-fit">
-                        {{ feature.eyebrow }}
+            <div>
+                <div class="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end">
+                    <div>
+                        <div class="eyebrow inline-block px-4 py-1.5 bg-primary/10 rounded-full w-fit">
+                            {{ feature.eyebrow }}
+                        </div>
+                        {% if feature.title_words %}
+                        {% comment %}One word of the title is typed in turn ("opnamelijst", "inmeetlijst" …) into a slot as wide as the
+                        longest, so the heading does not move; without the effect the first word stays.{% endcomment %}
+                        {% assign title_parts = feature.title | split: '{words}' %}
+                        <h3 class="mt-3 heading-3">{{ title_parts[0] }}<span class="typed-slot typed-start text-primary">{% for word in feature.title_words %}<span class="typed-sizer" aria-hidden="true">{{ word }}|</span>{% endfor %}<span class="typed-text" data-type-words="{{ feature.title_words | jsonify | escape }}">{{ feature.title_words | first }}</span></span>{{ title_parts[1] }}</h3>
+                        {% else %}
+                        <h3 class="mt-3 heading-3">{{ feature.title }}</h3>
+                        {% endif %}
+                        <p class="mt-4 body-large text-gray-700">{{ feature.body }}</p>
                     </div>
-                    {% if feature.title_words %}
-                    {% comment %}One word of the title is typed in turn ("opnamelijst", "inmeetlijst" …) into a slot as wide as the
-                    longest, so the heading does not move; without the effect the first word stays.{% endcomment %}
-                    {% assign title_parts = feature.title | split: '{words}' %}
-                    <h3 class="mt-3 heading-3">{{ title_parts[0] }}<span class="typed-slot typed-start text-primary">{% for word in feature.title_words %}<span class="typed-sizer" aria-hidden="true">{{ word }}|</span>{% endfor %}<span class="typed-text" data-type-words="{{ feature.title_words | jsonify | escape }}">{{ feature.title_words | first }}</span></span>{{ title_parts[1] }}</h3>
-                    {% else %}
-                    <h3 class="mt-3 heading-3">{{ feature.title }}</h3>
-                    {% endif %}
-                    <p class="mt-4 body-large text-gray-700">{{ feature.body }}</p>
-                    <ul class="mt-6 space-y-2 body-large text-gray-700">
+                    <ul class="space-y-2 body-large text-gray-700">
                         {% for bullet in feature.bullets %}
                         <li class="flex items-start gap-3"><span class="text-primary font-bold flex-shrink-0 mt-0.5">✓</span> <span>{{ bullet }}</span></li>
                         {% endfor %}
                     </ul>
                 </div>
-                <!-- A cut-out of the app on a soft panel: one image, several side by side (row), or a second card in the corner (overlap) -->
-                <div class="w-full lg:flex-[7_1_0%] lg:min-w-0">
-                    <div class="relative rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 sm:p-8">
-                        {% if feature.layout == 'row' %}
-                        <div class="grid grid-cols-3 gap-2 sm:gap-4">
-                            {% for image in feature.images %}
-                            <figure class="min-w-0">
-                                <button type="button" class="lightbox-trigger block w-full rounded-md sm:rounded-lg" data-lightbox-src="{{ image.full | default: image.src | relative_url }}"{% if image.full_dark %} data-lightbox-src-dark="{{ image.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ image.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ image.alt }}">
-                                    <img src="{{ image.src | relative_url }}" srcset="{{ image.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ image.src | relative_url }} 1600w"{% if image.src_dark %} data-src-dark="{{ image.src_dark | relative_url }}" data-srcset-dark="{{ image.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ image.src_dark | relative_url }} 1600w"{% endif %} sizes="(min-width: 1024px) 230px, 30vw" alt="{{ image.alt }}" class="w-full rounded-md sm:rounded-lg bg-white shadow-lg ring-1 ring-black/5" loading="lazy" width="800" height="650">
-                                </button>
-                                {% if image.caption %}<figcaption class="mt-2 text-center body-small text-gray-700">{{ image.caption }}</figcaption>{% endif %}
-                            </figure>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        {% assign main = feature.images | first %}
-                        <button type="button" class="lightbox-trigger block w-full {% if main.narrow %}max-w-sm mx-auto{% endif %} rounded-xl" data-lightbox-src="{{ main.full | default: main.src | relative_url }}"{% if main.full_dark %} data-lightbox-src-dark="{{ main.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ main.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ main.alt }}">
-                            <img src="{{ main.src | relative_url }}" srcset="{{ main.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ main.src | relative_url }} 1600w"{% if main.src_dark %} data-src-dark="{{ main.src_dark | relative_url }}" data-srcset-dark="{{ main.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ main.src_dark | relative_url }} 1600w"{% endif %} sizes="{% if main.narrow %}384px{% else %}(min-width: 1024px) 680px, calc(100vw - 80px){% endif %}" alt="{{ main.alt }}" class="w-full rounded-xl bg-white shadow-xl ring-1 ring-black/5" loading="lazy" width="1600" height="700">
-                        </button>
-                        {% if feature.layout == 'overlap' and feature.images.size > 1 %}
-                        {% assign second = feature.images | last %}
-                        <button type="button" class="lightbox-trigger relative -mt-12 sm:-mt-20 ml-auto mr-2 sm:-mr-4 block w-[58%] sm:w-[46%] max-w-sm rounded-xl" data-lightbox-src="{{ second.full | default: second.src | relative_url }}"{% if second.full_dark %} data-lightbox-src-dark="{{ second.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ second.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ second.alt }}">
-                            <img src="{{ second.src | relative_url }}" srcset="{{ second.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ second.src | relative_url }} 1600w"{% if second.src_dark %} data-src-dark="{{ second.src_dark | relative_url }}" data-srcset-dark="{{ second.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ second.src_dark | relative_url }} 1600w"{% endif %} sizes="(min-width: 1024px) 320px, 46vw" alt="{{ second.alt }}" class="w-full rounded-xl bg-white shadow-2xl ring-1 ring-black/5" loading="lazy" width="720" height="400">
-                        </button>
-                        {% endif %}
-                        {% endif %}
+                <!-- A cut-out of the app over the full width, so its text can be read: one image, several side by side (row),
+                     or a second card in the corner (overlap, or below it when that card is wide too); on a phone the second card goes below and a tap opens it large -->
+                <div class="relative mt-8 sm:mt-10 -mx-3 sm:mx-0 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-3 sm:p-8 lg:p-10">
+                    {% if feature.layout == 'row' %}
+                    <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:pb-0">
+                        {% for image in feature.images %}
+                        <figure class="w-[78%] shrink-0 snap-start sm:w-auto sm:min-w-0">
+                            <button type="button" class="lightbox-trigger block w-full rounded-lg" data-lightbox-src="{{ image.full | default: image.src | relative_url }}"{% if image.full_dark %} data-lightbox-src-dark="{{ image.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ image.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ image.alt }}">
+                                <img src="{{ image.src | relative_url }}" srcset="{{ image.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ image.src | relative_url }} 1600w"{% if image.src_dark %} data-src-dark="{{ image.src_dark | relative_url }}" data-srcset-dark="{{ image.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ image.src_dark | relative_url }} 1600w"{% endif %} sizes="(min-width: 1024px) 380px, (min-width: 640px) 30vw, 78vw" alt="{{ image.alt }}" class="w-full rounded-lg bg-white shadow-lg ring-1 ring-black/5" loading="lazy" width="800" height="650">
+                            </button>
+                            {% if image.caption %}<figcaption class="mt-2 text-center body-small text-gray-700">{{ image.caption }}</figcaption>{% endif %}
+                        </figure>
+                        {% endfor %}
                     </div>
+                    {% else %}
+                    {% assign main = feature.images | first %}
+                    <button type="button" class="lightbox-trigger block w-full {% if main.narrow %}max-w-md mx-auto{% endif %} rounded-xl" data-lightbox-src="{{ main.full | default: main.src | relative_url }}"{% if main.full_dark %} data-lightbox-src-dark="{{ main.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ main.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ main.alt }}">
+                        <img src="{{ main.src | relative_url }}" srcset="{{ main.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ main.src | relative_url }} 1600w"{% if main.src_dark %} data-src-dark="{{ main.src_dark | relative_url }}" data-srcset-dark="{{ main.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ main.src_dark | relative_url }} 1600w"{% endif %} sizes="{% if main.narrow %}448px{% else %}(min-width: 1280px) 1150px, 100vw{% endif %}" alt="{{ main.alt }}" class="w-full rounded-xl bg-white shadow-xl ring-1 ring-black/5" loading="lazy" width="1600" height="700">
+                    </button>
+                    {% if feature.layout == 'overlap' and feature.images.size > 1 %}
+                    {% assign second = feature.images | last %}
+                    <button type="button" class="lightbox-trigger relative block w-full {% if second.wide %}mt-3 sm:mt-6{% else %}mt-3 sm:-mt-24 lg:-mt-32 sm:ml-auto sm:-mr-4 lg:-mr-6 sm:w-[44%] sm:max-w-md{% endif %} rounded-xl" data-lightbox-src="{{ second.full | default: second.src | relative_url }}"{% if second.full_dark %} data-lightbox-src-dark="{{ second.full_dark | relative_url }}"{% endif %} data-lightbox-alt="{{ second.alt }}" aria-label="{{ i18n.features.enlarge }}: {{ second.alt }}">
+                        <img src="{{ second.src | relative_url }}" srcset="{{ second.src | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ second.src | relative_url }} 1600w"{% if second.src_dark %} data-src-dark="{{ second.src_dark | relative_url }}" data-srcset-dark="{{ second.src_dark | replace: '.webp', '-800.webp' | relative_url }} 800w, {{ second.src_dark | relative_url }} 1600w"{% endif %} sizes="{% if second.wide %}(min-width: 1280px) 1150px, 100vw{% else %}(min-width: 640px) 448px, 100vw{% endif %}" alt="{{ second.alt }}" class="w-full rounded-xl bg-white shadow-2xl ring-1 ring-black/5" loading="lazy" width="720" height="400">
+                    </button>
+                    {% endif %}
+                    {% endif %}
+                    <p class="mt-3 flex items-center justify-center gap-1.5 body-small text-gray-700 sm:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="size-4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M11 8v6M8 11h6" stroke-linecap="round" /></svg>{{ i18n.features.tap_hint }}</p>
                 </div>
             </div>
             {% endfor %}
