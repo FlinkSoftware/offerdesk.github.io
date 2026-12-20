@@ -196,6 +196,7 @@ nl:
       - "Ik ben Adis. Met Flink Software bouw ik OfferDesk, voor vakbedrijven die willen weten wat ze aan een klus overhouden. Geen callcenter: je mailt met de mensen die het bouwen."
       - "We zoeken de eerste tien vakbedrijven die met ons meedenken. Je gebruikt OfferDesk in je eigen werk, vertelt ons wat er beter moet, en wij bouwen het. Mail me gerust."
     contact_label: "Mail ons"
+    phone_label: "Bel ons"
     company_label: "Het bedrijf"
     kvk_label: "KvK"
 
@@ -986,6 +987,7 @@ en:
       - "I am Adis. With Flink Software I build OfferDesk, for trade businesses that want to know what a job leaves them. No call centre: you email the people who build it."
       - "We are looking for the first ten trade businesses to think along with us. You use OfferDesk in your own work, tell us what should be better, and we build it. Feel free to email me."
     contact_label: "Email us"
+    phone_label: "Call us"
     company_label: "The company"
     kvk_label: "Chamber of Commerce"
 

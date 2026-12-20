@@ -23,6 +23,12 @@
                     <dt>{{ t.company_label }}</dt>
                     <dd><a href="{{ site.company.url }}" class="text-dark-blue hover:text-primary">{{ site.company.name }}</a>{% if site.company.address and site.company.address != "" %}<br>{{ site.company.address }}{% endif %}</dd>
                 </div>
+                {% if site.company.phone %}
+                <div>
+                    <dt>{{ t.phone_label }}</dt>
+                    <dd><a href="tel:{{ site.company.phone_link }}" class="text-dark-blue hover:text-primary tabular-nums">{{ site.company.phone }}</a></dd>
+                </div>
+                {% endif %}
                 {% if site.company.kvk and site.company.kvk != "" %}
                 <div>
                     <dt>{{ t.kvk_label }}</dt>
