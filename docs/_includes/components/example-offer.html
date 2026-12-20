@@ -31,24 +31,24 @@
             {% endfor %}
         </ol>
 
+        <!-- What to do next, outside the customer's page and kept in view while the visitor scrolls through it -->
+        <div class="xo-coach-bar mx-auto mt-6 max-w-3xl">
+            <p class="xo-coach" aria-live="polite">
+                <span class="xo-coach-step" data-xo-coach-step hidden></span>
+                <span data-xo-coach-text>{{ xo.banner }}</span>
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-x-4">
+                <button type="button" class="xo-link-button" data-xo-show hidden>{{ xo.coach_show }}</button>
+                <button type="button" class="xo-link-button" data-xo-restart hidden>{{ xo.restart }}</button>
+            </div>
+        </div>
+
         <!-- The customer's page, in a browser window -->
-        <div class="xo-window mt-10" id="probeer">
+        <div class="xo-window mt-4" id="probeer">
             <div class="xo-window-bar" aria-hidden="true">
                 <span class="xo-dot"></span><span class="xo-dot"></span><span class="xo-dot"></span>
                 <span class="xo-address">app.offerdesk.nl/offerte/…</span>
             </div>
-            <!-- What to do next, kept in view while the visitor scrolls through the quote -->
-            <div class="xo-banner">
-                <p class="xo-coach" aria-live="polite">
-                    <span class="xo-coach-step" data-xo-coach-step hidden></span>
-                    <span data-xo-coach-text>{{ xo.banner }}</span>
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-x-4">
-                    <button type="button" class="xo-link-button" data-xo-show hidden>{{ xo.coach_show }}</button>
-                    <button type="button" class="xo-link-button" data-xo-restart hidden>{{ xo.restart }}</button>
-                </div>
-            </div>
-
             <div class="xo-page">
                 <!-- 1. The access code from the email -->
                 <div class="flex justify-center px-4 py-12 sm:py-16" data-xo-stage="code">
